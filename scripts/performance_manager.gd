@@ -16,6 +16,7 @@ var fps_limit: int = -1
 var adaptive_enabled: bool = true
 
 var _quality_pressure: float = 0.0
+var _auto_fps_cap_override: int = 0
 var _sample_timer: float = 0.0
 var _slow_samples: int = 0
 var _good_samples: int = 0
@@ -53,9 +54,14 @@ func _process(delta: float) -> void:
 
 	# Reduce rendering cost only after multiple slow samples.
 	if _slow_samples >= 2:
-		_quality_pressure = minf(_quality_pressure + 0.05, 0.18)
+		if _quality_pressure < 0.18:
+			_quality_pressure = minf(_quality_pressure + 0.05, 0.18)
+			_apply_viewport_quality()
+		elif fps_limit == -1:
+			# Lower the Auto cap only after quality reductions were applied.
+			_auto_fps_cap_override = _next_lower_auto_cap(target_fps)
+			_apply_fps_limit()
 		_slow_samples = 0
-		_apply_viewport_quality()
 	elif _good_samples >= 6:
 		# Restore quality gradually to avoid oscillation.
 		_quality_pressure = maxf(_quality_pressure - 0.025, 0.0)
@@ -67,6 +73,7 @@ func set_graphics_preset(preset_name: String) -> void:
 		return
 	graphics_preset = preset_name
 	_quality_pressure = 0.0
+	_auto_fps_cap_override = 0
 	_apply_viewport_quality()
 	_save_settings()
 
@@ -74,6 +81,7 @@ func set_fps_limit(limit_value: int) -> void:
 	if limit_value != -1 and limit_value != 0 and limit_value not in [30, 50, 60, 90, 120, 144, 165, 240]:
 		return
 	fps_limit = limit_value
+	_auto_fps_cap_override = 0
 	_apply_fps_limit()
 	_save_settings()
 
@@ -83,7 +91,9 @@ func set_adaptive_enabled(enabled: bool) -> void:
 	_good_samples = 0
 	if not enabled:
 		_quality_pressure = 0.0
+		_auto_fps_cap_override = 0
 		_apply_viewport_quality()
+		_apply_fps_limit()
 	_save_settings()
 
 func get_effective_fps_cap() -> int:
@@ -96,8 +106,16 @@ func get_status_text() -> String:
 
 func _effective_fps_cap() -> int:
 	if fps_limit == -1:
+		if _auto_fps_cap_override > 0:
+			return _auto_fps_cap_override
 		return clampi(roundi(_display_refresh_rate()), 30, 240)
 	return fps_limit
+
+func _next_lower_auto_cap(current_cap: float) -> int:
+	for cap in [240, 165, 144, 120, 90, 60, 50]:
+		if float(cap) < current_cap:
+			return cap
+	return 50
 
 func _display_refresh_rate() -> float:
 	var refresh_rate := DisplayServer.screen_get_refresh_rate()
