@@ -1,33 +1,23 @@
 # Tactical Strike Mobile — roadmap
 
-## Phase 1: Offline foundation
-- [x] Godot 4 project structure
+## Current priority: offline play
+- [x] Godot 4 project foundation
+- [x] Animated main menu
+- [x] Play against bots entry point
+- [x] Online button visible but disabled/grey
+- [x] Loading screen animation before entering the arena
 - [x] Original greybox arena
-- [x] Local credits and cosmetic inventory foundation
-- [x] Mission progress foundation
-- [x] Navigation-based bot foundation
-- [ ] Player controller and camera
-- [ ] Bot match loop and round result screen
-- [ ] Main menu, pause menu and settings
-- [ ] Touch HUD and keyboard/mouse support
-- [ ] Save/load missions and daily reset
-
-## Phase 2: Content
+- [x] Credits, cosmetic inventory and mission-system foundations
+- [x] Bot navigation foundation
+- [ ] Player movement, camera and touch controls
+- [ ] Complete bot match loop and round results
+- [ ] Mission/shop/inventory screens connected to gameplay
 - [ ] Several original competitive-style maps
-- [ ] Bot difficulty settings
-- [ ] More mission types
-- [ ] Cosmetic shop and inventory UI
-- [ ] Sound, effects and accessibility settings
+- [ ] Save/load progression and daily missions
+- [ ] Android export and real-device testing
 
-## Phase 3: Android
-- [ ] Android export presets and signing instructions
-- [ ] Performance profiles for low/high-end phones
-- [ ] Device testing and APK build
+## Later
+- [ ] Online servers, matchmaking and private rooms
 
-## Phase 4: Online
-- [ ] Dedicated server
-- [ ] Matchmaking and private rooms
-
-## Map and asset policy
-Maps are original layouts inspired by broad competitive FPS design principles.
-Do not copy Counter-Strike map files, textures, models, logos, sounds, or exact layouts.
+## Asset policy
+Maps and assets must be original or properly licensed. Do not copy Counter-Strike map files, textures, models, sounds, logos, or exact layouts.
