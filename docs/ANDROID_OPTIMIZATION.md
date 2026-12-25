@@ -56,3 +56,14 @@ Before calling a build optimized, measure it on actual Android exports and devic
 5. Confirm the combined install/data footprint is below 5 GB.
 
 Do not claim a size or FPS result until it has been measured.
+
+
+## Performance target: weak Android devices
+
+- Minimum supported memory target: 4 GB RAM devices.
+- Low graphics preset target: stable 50 FPS where the device GPU/CPU can sustain it; 30 FPS fallback on weaker hardware.
+- Medium/high presets are quality options, not guaranteed 50 FPS targets.
+- Add adaptive resolution and scalable shadow, effects, texture, and view-distance settings.
+- Use object pooling, visibility culling, LOD, compressed textures, and conservative limits for active bots and effects.
+- Profile CPU, GPU, memory, thermal throttling, and frame-time on real 4 GB devices before claiming performance support.
+- Never promise 50 FPS on every 4 GB phone: chipset, GPU, cooling, Android version, and display refresh rate all matter.
