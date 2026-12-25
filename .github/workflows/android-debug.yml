@@ -1,0 +1,54 @@
+name: Android debug APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot Android export environment
+        env:
+          GODOT_VERSION: "4.3"
+        run: |
+          mkdir -p /root/.local/share/godot/export_templates
+          mkdir -p /root/.config
+          if [ -d /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ]; then
+            echo "Godot Android export templates found."
+          else
+            echo "Matching Godot export templates are missing."
+            exit 1
+          fi
+          if [ -d /root/.config/godot ]; then
+            echo "Godot editor settings found."
+          fi
+          echo "Java:"
+          java -version
+
+      - name: Import project and export debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --editor --path . --import
+          godot --headless --path . --export-debug "Android" build/android/TacticalStrike-debug.apk
+          test -s build/android/TacticalStrike-debug.apk
+          ls -lh build/android/TacticalStrike-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TacticalStrike-Android-debug
+          path: build/android/TacticalStrike-debug.apk
+          if-no-files-found: error
+          retention-days: 14
