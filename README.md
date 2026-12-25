@@ -1,22 +1,20 @@
 # Tactical Strike Mobile
 
-An original offline-first 3D tactical FPS prototype for Android, built with Godot 4.
+Original offline-first 3D FPS prototype for Android, built with Godot 4.
+
+## Current menu
+- Animated title intro
+- Play against bots button
+- Online button shown grey and disabled until online development begins
+- Animated loading screen before entering the prototype arena
 
 ## Current foundation
 - Original greybox arena
+- Bot navigation foundation
 - Local credits and cosmetic inventory data
-- Mission progress and match reward foundation
-- Navigation-based bot movement foundation
-- Mobile-friendly Godot renderer configuration
-
-## Development order
-1. Finish offline gameplay against bots.
-2. Add missions, credits, cosmetic shop and inventory UI.
-3. Add original competitive-style maps and mobile controls.
-4. Build and test Android APK.
-5. Add online servers later.
+- Mission progress and reward foundation
 
 ## Run
-Open this folder in Godot 4.3 or newer and run the scene at `scenes/main.tscn`.
+Open the project in Godot 4.3+ and run `scenes/main.tscn`.
 
-This repository contains original project code and placeholder geometry. It does not include Counter-Strike assets or copied maps.
+Online multiplayer is intentionally unavailable in this build. Counter-Strike assets and map files are not included.
