@@ -15,7 +15,7 @@
 - [x] Runtime performance manager registered as autoload
 - [x] Low/Medium/High graphics presets
 - [x] Auto and manual FPS caps up to 240 FPS
-- [x] Adaptive 3D render scale and saved settings
+- [x] Adaptive graphics quality, Auto FPS fallback and saved settings
 - [ ] Validate scripts in Godot 4.3+
 - [ ] Player movement, camera and touch controls
 - [ ] Keyboard/mouse input support
