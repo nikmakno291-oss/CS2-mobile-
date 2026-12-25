@@ -169,7 +169,7 @@ func _open_settings() -> void:
 	column.add_child(adaptive_check)
 
 	var info := Label.new()
-	info.text = "Авто выбирает частоту экрана. Фактический FPS зависит от устройства."
+	info.text = "Авто следует частоте экрана, а при длительных просадках снижает графику и лимит до 50 FPS."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_size_override("font_size", 13)
 	info.add_theme_color_override("font_color", Color("#9aaeb2"))
