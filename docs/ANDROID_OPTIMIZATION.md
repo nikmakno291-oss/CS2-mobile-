@@ -1,9 +1,31 @@
 # Android optimization and 5 GB asset budget
 
 ## Hard size limit
-The final Android install package and any required game-data pack must stay at or below **5 GB combined**. This is a ceiling, not a target to fill. Keep a safety margin for future updates; aim for about 4.0–4.5 GB maximum for the first full release.
+The final Android install package and any required game-data pack must stay at or below **5 GB combined**. This is a ceiling, not a target to fill. Aim for about 4.0–4.5 GB maximum for the first full release, leaving room for updates.
 
-The current repository is only a prototype foundation. No final APK size is claimed until Android export produces a real package and it is measured.
+The repository is currently a prototype foundation. No final APK size or performance result is claimed until Android export and device profiling are completed.
+
+## Device and frame-rate goals
+
+| Device class | Goal | Notes |
+|---|---:|---|
+| Weak Android phone, 4 GB RAM | 50–60 FPS | Low preset; 50 FPS is a target when hardware can sustain it |
+| Mid-range phone | 60–90 FPS | Medium preset where supported |
+| Powerful phone | 90–120 FPS | High preset if GPU and cooling allow |
+| High-refresh flagship | 120–144+ FPS | Only when the display and hardware support it |
+
+These are development targets, not guarantees. RAM capacity alone does not determine FPS: GPU, CPU, drivers, screen refresh, resolution and thermal limits all matter. Never advertise a device as meeting a target until it has been tested in a full match.
+
+## Runtime performance manager
+
+`scripts/performance_manager.gd` is registered as an autoload singleton. It provides:
+
+- Low, Medium and High graphics presets.
+- FPS choices: Auto, 30, 50, 60, 90, 120, 144, 165, 240 and uncapped.
+- Auto FPS mode reads the active display refresh rate and caps rendering accordingly.
+- Adaptive 3D render scale: lowers resolution after sustained FPS drops and restores it gradually after sustained headroom.
+- Settings persist in `user://settings.cfg`.
+- Rendering FPS can be above the fixed 60 Hz physics tick rate; physics remains at 60 Hz to control CPU load.
 
 ## Initial content budget
 
@@ -26,44 +48,45 @@ Budgets are planning limits, not measured sizes. If a category exceeds its alloc
 - Use mesh LODs for large visible objects and simpler collision meshes.
 - Reuse materials and texture atlases to reduce draw calls and duplicated data.
 - Use 2K textures only for hero assets; use 1K or 512 px for ordinary props and smaller sizes for distant/small details.
-- Import textures with GPU compression suitable for Android (ETC2 baseline; ASTC only when device support and fallback behavior are verified).
+- Use Android-compatible GPU texture compression; ETC2 is a broad baseline. Use ASTC only with verified fallback behavior.
 - Avoid uncompressed source textures in exported builds. Keep editable source assets outside exported runtime data where possible.
 - Compress music and long ambience; reserve WAV for short effects where it is actually needed.
 - Avoid duplicate audio, textures, meshes and materials across maps.
 - Load only the active map and its required assets. Release map-specific resources when leaving a map.
 - Keep shaders and visual effects mobile-friendly; avoid expensive screen-space effects by default.
-- Use baked lighting where practical; limit real-time lights and shadow-casting lights.
+- Prefer baked lighting; limit real-time lights and shadow-casting lights.
 - Use simple collision shapes and avoid excessive physics bodies.
 - Pool frequently spawned visual objects rather than constantly creating and freeing them.
+- Use visibility culling and update distant/non-visible gameplay objects less frequently.
+- Keep bot decision updates staggered rather than running expensive decisions on every frame.
 
-## Performance targets
+## CPU, GPU, memory and heat
 
-- Renderer baseline: Godot GL Compatibility for broad Android support.
-- Frame-rate target: 60 FPS on capable devices; provide a 30 FPS option for weaker devices.
-- Graphics presets planned: Low, Medium and High.
-- Low preset should reduce render scale, shadow quality, effects and view distance.
-- Avoid forcing maximum resolution or high graphics settings on every phone.
+- Keep gameplay physics at a controlled fixed tick rate; do not run expensive AI decisions at render frequency.
+- Limit active bots, physics bodies, particles, decals and dynamic lights per device profile.
+- Avoid per-frame allocations; reuse arrays, nodes and visual objects where practical.
+- Unload inactive maps and their resources after a scene transition.
+- Track frame time, FPS, memory, loading time and thermal throttling during device tests.
+- When a device sustains low FPS, lower 3D render scale and visual effects. Do not repeatedly change settings every frame.
+- Thermal adaptation must be based on measured device behavior; this prototype does not yet read Android thermal status directly.
+
+## Android controls and display
+
+- Support ARM64 Android builds.
 - Keep touch UI responsive and scale it for different aspect ratios.
-- Keyboard and mouse input must remain available without requiring touch controls.
+- Keyboard and mouse input must remain available on devices that support it.
+- Auto FPS mode follows the detected display refresh rate. Manual caps are available for battery and heat control.
+- A 120/144 FPS cap does not force a display to run at 120/144 Hz; Android display mode and hardware must support it.
 
 ## Release checks
 
 Before calling a build optimized, measure it on actual Android exports and devices:
+
 1. Record APK/AAB size and total installed data size.
-2. Test launch, menu, one full bot match and map transitions.
-3. Measure frame rate, memory use, temperature and loading times on low-, mid- and high-tier devices.
-4. Test graphics presets and confirm the Low preset remains playable.
-5. Confirm the combined install/data footprint is below 5 GB.
+2. Test launch, menu, a full bot match and map transitions.
+3. Measure average FPS, 1% low FPS, frame time, memory use, temperature and loading times on low-, mid- and high-tier devices.
+4. Test 50/60/90/120/144 FPS caps only on displays that support those rates.
+5. Confirm graphics presets actually change visual quality and reduce load.
+6. Confirm the combined install/data footprint is below 5 GB.
 
-Do not claim a size or FPS result until it has been measured.
-
-
-## Performance target: weak Android devices
-
-- Minimum supported memory target: 4 GB RAM devices.
-- Low graphics preset target: stable 50 FPS where the device GPU/CPU can sustain it; 30 FPS fallback on weaker hardware.
-- Medium/high presets are quality options, not guaranteed 50 FPS targets.
-- Add adaptive resolution and scalable shadow, effects, texture, and view-distance settings.
-- Use object pooling, visibility culling, LOD, compressed textures, and conservative limits for active bots and effects.
-- Profile CPU, GPU, memory, thermal throttling, and frame-time on real 4 GB devices before claiming performance support.
-- Never promise 50 FPS on every 4 GB phone: chipset, GPU, cooling, Android version, and display refresh rate all matter.
+Do not claim a size or FPS result until it has been measured on a real build and device.
