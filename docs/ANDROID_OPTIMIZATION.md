@@ -23,7 +23,9 @@ These are development targets, not guarantees. RAM capacity alone does not deter
 - Low, Medium and High graphics presets.
 - FPS choices: Auto, 30, 50, 60, 90, 120, 144, 165, 240 and uncapped.
 - Auto FPS mode reads the active display refresh rate and caps rendering accordingly.
-- Adaptive 3D render scale: lowers resolution after sustained FPS drops and restores it gradually after sustained headroom.
+- Adaptive quality checks performance over several samples instead of changing settings every frame.
+- On Forward+/Mobile renderers, adaptive quality lowers the 3D render scale.
+- On GL Compatibility, adaptive quality uses higher LOD thresholds, smaller positional shadow atlases and disables MSAA under load. Compatibility uses a different rendering path, so do not assume 3D scale adjustment is available there.
 - Settings persist in `user://settings.cfg`.
 - Rendering FPS can be above the fixed 60 Hz physics tick rate; physics remains at 60 Hz to control CPU load.
 
@@ -67,7 +69,7 @@ Budgets are planning limits, not measured sizes. If a category exceeds its alloc
 - Avoid per-frame allocations; reuse arrays, nodes and visual objects where practical.
 - Unload inactive maps and their resources after a scene transition.
 - Track frame time, FPS, memory, loading time and thermal throttling during device tests.
-- When a device sustains low FPS, lower 3D render scale and visual effects. Do not repeatedly change settings every frame.
+- When a device sustains low FPS, lower rendering quality. Do not repeatedly change settings every frame.
 - Thermal adaptation must be based on measured device behavior; this prototype does not yet read Android thermal status directly.
 
 ## Android controls and display
