@@ -30,3 +30,7 @@ These FPS values are targets, not guarantees. No APK size or device benchmark is
 Open the project in Godot 4.3+ and run `scenes/main.tscn`.
 
 Online multiplayer is intentionally unavailable in this build. Counter-Strike assets and map files are not included. Game assets will be original or properly licensed.
+
+
+## Build APK
+A debug ARM64 APK is built automatically by GitHub Actions on pushes to `main`. The build artifact is named `TacticalStrike-Android-debug` and is retained for 14 days. The APK is a development build, not a Play Store release.
