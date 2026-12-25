@@ -7,7 +7,7 @@ Original offline-first 3D FPS prototype for Android, built with Godot 4.
 - Minimum memory target: **4 GB RAM** (requires real-device validation).
 - Low preset target: **50–60 FPS where the device can sustain it**.
 - Powerful high-refresh devices: **120–144+ FPS target**, only when the phone display and hardware support it.
-- Runtime Low/Medium/High presets, Auto/manual FPS caps, and adaptive 3D render scale.
+- Runtime Low/Medium/High presets, Auto/manual FPS caps, and adaptive rendering quality.
 - Full optimization rules and test criteria: [docs/ANDROID_OPTIMIZATION.md](docs/ANDROID_OPTIMIZATION.md).
 
 These FPS values are targets, not guarantees. No APK size or device benchmark is claimed yet.
