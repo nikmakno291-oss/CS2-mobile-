@@ -5,9 +5,9 @@ extends Node
 
 const SETTINGS_PATH := "user://settings.cfg"
 const PRESETS := {
-	"Низкая": {"scale": 0.70, "msaa": Viewport.MSAA_DISABLED},
-	"Средняя": {"scale": 0.85, "msaa": Viewport.MSAA_DISABLED},
-	"Высокая": {"scale": 1.0, "msaa": Viewport.MSAA_2X}
+	"Низкая": {"scale": 0.70, "lod": 2.0, "shadow_atlas": 512, "msaa": Viewport.MSAA_DISABLED},
+	"Средняя": {"scale": 0.85, "lod": 1.3, "shadow_atlas": 1024, "msaa": Viewport.MSAA_DISABLED},
+	"Высокая": {"scale": 1.0, "lod": 1.0, "shadow_atlas": 2048, "msaa": Viewport.MSAA_2X}
 }
 
 var graphics_preset: String = "Низкая"
@@ -15,7 +15,7 @@ var graphics_preset: String = "Низкая"
 var fps_limit: int = -1
 var adaptive_enabled: bool = true
 
-var _scale_offset: float = 0.0
+var _quality_pressure: float = 0.0
 var _sample_timer: float = 0.0
 var _slow_samples: int = 0
 var _good_samples: int = 0
@@ -51,14 +51,14 @@ func _process(delta: float) -> void:
 		_slow_samples = 0
 		_good_samples = 0
 
-	# Lower 3D render resolution after sustained slow samples.
+	# Reduce rendering cost only after multiple slow samples.
 	if _slow_samples >= 2:
-		_scale_offset = maxf(_scale_offset - 0.05, -0.18)
+		_quality_pressure = minf(_quality_pressure + 0.05, 0.18)
 		_slow_samples = 0
 		_apply_viewport_quality()
 	elif _good_samples >= 6:
-		# Restore quality gradually to avoid repeated quality changes.
-		_scale_offset = minf(_scale_offset + 0.025, 0.0)
+		# Restore quality gradually to avoid oscillation.
+		_quality_pressure = maxf(_quality_pressure - 0.025, 0.0)
 		_good_samples = 0
 		_apply_viewport_quality()
 
@@ -66,7 +66,7 @@ func set_graphics_preset(preset_name: String) -> void:
 	if not PRESETS.has(preset_name):
 		return
 	graphics_preset = preset_name
-	_scale_offset = 0.0
+	_quality_pressure = 0.0
 	_apply_viewport_quality()
 	_save_settings()
 
@@ -82,7 +82,7 @@ func set_adaptive_enabled(enabled: bool) -> void:
 	_slow_samples = 0
 	_good_samples = 0
 	if not enabled:
-		_scale_offset = 0.0
+		_quality_pressure = 0.0
 		_apply_viewport_quality()
 	_save_settings()
 
@@ -112,16 +112,33 @@ func _apply_all() -> void:
 func _apply_fps_limit() -> void:
 	Engine.max_fps = _effective_fps_cap()
 
+func _uses_compatibility_renderer() -> bool:
+	var setting_path := "rendering/renderer/rendering_method"
+	if OS.get_name() == "Android":
+		setting_path = "rendering/renderer/rendering_method.mobile"
+	var method := str(ProjectSettings.get_setting(setting_path, "gl_compatibility"))
+	return method == "gl_compatibility" or method == "compatibility"
+
 func _apply_viewport_quality() -> void:
 	var viewport := get_viewport()
 	if viewport == null:
 		return
 
 	var preset: Dictionary = PRESETS[graphics_preset]
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	viewport.scaling_3d_scale = clampf(float(preset["scale"]) + _scale_offset, 0.52, 1.0)
-	viewport.msaa_3d = int(preset["msaa"])
+	var pressure := _quality_pressure
+
+	viewport.msaa_3d = Viewport.MSAA_DISABLED if pressure >= 0.05 else int(preset["msaa"])
+	viewport.positional_shadow_atlas_size = 512 if pressure >= 0.10 else int(preset["shadow_atlas"])
+	viewport.mesh_lod_threshold = float(preset["lod"]) + pressure * 4.0
+
+	# The GL Compatibility renderer does not use the same separate 3D buffer
+	# scaling path as Forward+/Mobile. Use LOD and shadow budgets there instead.
+	if not _uses_compatibility_renderer():
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		viewport.scaling_3d_scale = clampf(float(preset["scale"]) - pressure, 0.52, 1.0)
+
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	viewport.use_occlusion_culling = graphics_preset == "Низкая" or pressure >= 0.10
 
 func _load_settings() -> void:
 	var config := ConfigFile.new()
