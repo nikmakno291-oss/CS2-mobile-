@@ -24,6 +24,7 @@ These are development targets, not guarantees. RAM capacity alone does not deter
 - FPS choices: Auto, 30, 50, 60, 90, 120, 144, 165, 240 and uncapped.
 - Auto FPS mode reads the active display refresh rate and caps rendering accordingly.
 - Adaptive quality checks performance over several samples instead of changing settings every frame.
+- In Auto mode, if quality reductions are not enough, the FPS cap steps down gradually (for example 120 → 90 → 60 → 50). Manual FPS caps are left unchanged.
 - On Forward+/Mobile renderers, adaptive quality lowers the 3D render scale.
 - On GL Compatibility, adaptive quality uses higher LOD thresholds, smaller positional shadow atlases and disables MSAA under load. Compatibility uses a different rendering path, so do not assume 3D scale adjustment is available there.
 - Settings persist in `user://settings.cfg`.
